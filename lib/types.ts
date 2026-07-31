@@ -1,0 +1,43 @@
+export interface Task {
+  id: string
+  title: string
+  done: boolean
+  createdAt: number
+}
+
+export interface Note {
+  id: string
+  title: string
+  content: string
+  updatedAt: number
+}
+
+export type ThemeMode = "light" | "dark" | "system"
+
+export type PomodoroPhase = "focus" | "shortBreak" | "longBreak"
+
+export interface PomodoroSettings {
+  focusMinutes: number
+  shortBreakMinutes: number
+  longBreakMinutes: number
+  cyclesBeforeLongBreak: number
+}
+
+export interface PomodoroState {
+  phase: PomodoroPhase
+  endTimestamp: number | null
+  isRunning: boolean
+  cyclesCompleted: number
+}
+
+export interface AISettings {
+  apiKey: string
+  enabled: boolean
+}
+
+export type PlanTier = "free" | "pro"
+
+export interface FocusModeState {
+  enabled: boolean
+  blocklist: string[]
+}

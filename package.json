@@ -1,0 +1,42 @@
+{
+  "name": "focustab-ai",
+  "displayName": "FocusTab AI",
+  "version": "0.1.0",
+  "description": "Nova aba inteligente: pomodoro, tarefas, notas, foco e IA direto no navegador.",
+  "author": "Matteo",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "plasmo": "0.89.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.0.263",
+    "@types/react": "18.2.55",
+    "@types/react-dom": "18.2.19",
+    "autoprefixer": "10.4.17",
+    "postcss": "8.4.35",
+    "tailwindcss": "3.4.1",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "name": "FocusTab AI",
+    "description": "Produtividade, foco e IA na sua nova aba.",
+    "default_locale": "pt_BR",
+    "permissions": [
+      "storage",
+      "alarms",
+      "notifications",
+      "scripting",
+      "activeTab",
+      "declarativeNetRequestWithHostAccess"
+    ],
+    "host_permissions": [
+      "https://api.anthropic.com/*"
+    ]
+  }
+}
