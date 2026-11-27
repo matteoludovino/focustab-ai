@@ -5,18 +5,18 @@ import { Card } from "~components/ui/Card"
 import { Input } from "~components/ui/Input"
 
 export function FocusPanel() {
-  const { focus, toggle, updateBlocklist } = useFocusMode()
+  const { focus, toggle, addDomain, removeDomain } = useFocusMode()
   const [draft, setDraft] = useState("")
+  const [invalid, setInvalid] = useState(false)
 
-  function addDomain() {
-    const domain = draft.trim().toLowerCase()
-    if (!domain || focus.blocklist.includes(domain)) return
-    updateBlocklist([...focus.blocklist, domain])
+  async function handleAdd() {
+    if (!draft.trim()) return
+    if ((await addDomain(draft)) === "invalid") {
+      setInvalid(true)
+      return
+    }
+    setInvalid(false)
     setDraft("")
-  }
-
-  function removeDomain(domain: string) {
-    updateBlocklist(focus.blocklist.filter((d) => d !== domain))
   }
 
   return (
@@ -24,6 +24,9 @@ export function FocusPanel() {
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">Modo Foco</h2>
         <button
+          role="switch"
+          aria-checked={focus.enabled}
+          aria-label="Modo Foco"
           onClick={toggle}
           className={`relative h-6 w-11 rounded-full transition-colors ${
             focus.enabled ? "bg-accent-500" : "bg-surface-800/20 dark:bg-white/10"
@@ -43,12 +46,21 @@ export function FocusPanel() {
       <div className="flex gap-2">
         <Input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && addDomain()}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            setInvalid(false)
+          }}
+          onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           placeholder="exemplo.com"
+          aria-invalid={invalid}
         />
-        <Button onClick={addDomain}>Adicionar</Button>
+        <Button onClick={handleAdd}>Adicionar</Button>
       </div>
+      {invalid && (
+        <p className="-mt-2 text-xs text-red-500">
+          Digite um domínio, como exemplo.com, ou cole o endereço do site.
+        </p>
+      )}
 
       <ul className="flex flex-wrap gap-2">
         {focus.blocklist.map((domain) => (
@@ -56,7 +68,12 @@ export function FocusPanel() {
             key={domain}
             className="flex items-center gap-1 rounded-full bg-surface-100 px-3 py-1 text-xs dark:bg-surface-800">
             {domain}
-            <button onClick={() => removeDomain(domain)} className="text-red-500">×</button>
+            <button
+              onClick={() => removeDomain(domain)}
+              aria-label={`Remover ${domain}`}
+              className="text-red-500">
+              ×
+            </button>
           </li>
         ))}
       </ul>
