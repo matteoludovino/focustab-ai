@@ -26,7 +26,6 @@
   "manifest": {
     "name": "FocusTab AI",
     "description": "Produtividade, foco e IA na sua nova aba.",
-    "default_locale": "pt_BR",
     "permissions": [
       "storage",
       "alarms",
