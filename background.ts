@@ -4,12 +4,11 @@ import {
   DEFAULT_POMODORO_SETTINGS,
   DEFAULT_FOCUS_MODE
 } from "~lib/constants"
-import { blockableDomains } from "~lib/domains"
+import { focusRules } from "~lib/focus"
 import type { RuntimeMessage } from "~lib/messages"
 import type { PomodoroState } from "~lib/types"
 
 const POMODORO_ALARM = "focustab-pomodoro"
-const FOCUS_RULE_ID = 1
 
 chrome.runtime.onMessage.addListener((message) => {
   handleMessage(message)
@@ -89,26 +88,10 @@ function syncFocusRules(): Promise<void> {
 
 async function applyFocusRules(): Promise<void> {
   const focus = await getStorage(STORAGE_KEYS.FOCUS_MODE, DEFAULT_FOCUS_MODE)
-  const domains = blockableDomains(focus.blocklist)
   const existing = await chrome.declarativeNetRequest.getDynamicRules()
-  const addRules: chrome.declarativeNetRequest.Rule[] =
-    focus.enabled && domains.length > 0
-      ? [
-          {
-            id: FOCUS_RULE_ID,
-            priority: 1,
-            action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
-            condition: {
-              // Matches each domain and its subdomains.
-              requestDomains: domains,
-              resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
-            }
-          }
-        ]
-      : []
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: existing.map((rule) => rule.id),
-    addRules
+    addRules: focusRules(focus)
   })
 }
 

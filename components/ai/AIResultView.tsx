@@ -1,13 +1,11 @@
 import { useTasks } from "~hooks/useTasks"
+import { checklistItems } from "~lib/checklist"
 import type { AIResult } from "~lib/types"
 
 /** A summary as text, or a checklist whose items can become tasks. */
 export function AIResultView({ result }: { result: AIResult }) {
   const { addTask } = useTasks()
-  const items = result.text
-    .split("\n")
-    .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
-    .filter(Boolean)
+  const items = checklistItems(result.text)
 
   return (
     <div className="flex flex-col gap-2">
