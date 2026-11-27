@@ -6,6 +6,7 @@ import type { PomodoroPhase, PomodoroSettings, PomodoroState } from "~lib/types"
 const INITIAL_STATE: PomodoroState = {
   phase: "focus",
   endTimestamp: null,
+  remainingMs: null,
   isRunning: false,
   cyclesCompleted: 0
 }
@@ -45,7 +46,8 @@ export function usePomodoro() {
         const diff = Math.max(0, Math.round((state.endTimestamp - Date.now()) / 1000))
         setSecondsLeft(diff)
       } else {
-        setSecondsLeft(phaseDurationMs(state.phase, settings) / 1000)
+        const remainingMs = state.remainingMs ?? phaseDurationMs(state.phase, settings)
+        setSecondsLeft(Math.round(remainingMs / 1000))
       }
     }
     tick()
@@ -54,9 +56,10 @@ export function usePomodoro() {
   }, [state, settings])
 
   const start = useCallback(async () => {
-    const durationMs = phaseDurationMs(state.phase, settings)
+    // Resumes a paused phase where it stopped; otherwise starts the phase from its full length.
+    const durationMs = state.remainingMs ?? phaseDurationMs(state.phase, settings)
     const endTimestamp = Date.now() + durationMs
-    const next: PomodoroState = { ...state, isRunning: true, endTimestamp }
+    const next: PomodoroState = { ...state, isRunning: true, endTimestamp, remainingMs: null }
     await setStorage(STORAGE_KEYS.POMODORO_STATE, next)
     chrome.runtime.sendMessage({
       type: "pomodoro:start",
@@ -66,7 +69,8 @@ export function usePomodoro() {
   }, [state, settings])
 
   const pause = useCallback(async () => {
-    const next: PomodoroState = { ...state, isRunning: false, endTimestamp: null }
+    const remainingMs = state.endTimestamp ? Math.max(0, state.endTimestamp - Date.now()) : null
+    const next: PomodoroState = { ...state, isRunning: false, endTimestamp: null, remainingMs }
     await setStorage(STORAGE_KEYS.POMODORO_STATE, next)
     chrome.runtime.sendMessage({ type: "pomodoro:pause" })
   }, [state])

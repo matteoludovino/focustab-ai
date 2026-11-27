@@ -25,7 +25,10 @@ export interface PomodoroSettings {
 
 export interface PomodoroState {
   phase: PomodoroPhase
+  /** When the running phase ends; null while stopped or paused. */
   endTimestamp: number | null
+  /** Time left in a paused phase; null when it hasn't started (or older saved state). */
+  remainingMs?: number | null
   isRunning: boolean
   cyclesCompleted: number
 }

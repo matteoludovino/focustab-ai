@@ -28,6 +28,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   const state = await getStorage<PomodoroState>(STORAGE_KEYS.POMODORO_STATE, {
     phase: "focus",
     endTimestamp: null,
+    remainingMs: null,
     isRunning: false,
     cyclesCompleted: 0
   })
@@ -41,9 +42,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       : "shortBreak"
     : "focus"
 
-  await setStorage(STORAGE_KEYS.POMODORO_STATE, {
+  await setStorage<PomodoroState>(STORAGE_KEYS.POMODORO_STATE, {
     phase: nextPhase,
     endTimestamp: null,
+    remainingMs: null,
     isRunning: false,
     cyclesCompleted
   })
