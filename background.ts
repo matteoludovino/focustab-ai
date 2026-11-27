@@ -5,6 +5,7 @@ import {
   DEFAULT_FOCUS_MODE
 } from "~lib/constants"
 import { blockableDomains } from "~lib/domains"
+import type { RuntimeMessage } from "~lib/messages"
 import type { PomodoroState } from "~lib/types"
 
 const POMODORO_ALARM = "focustab-pomodoro"
@@ -15,7 +16,7 @@ chrome.runtime.onMessage.addListener((message) => {
   return false
 })
 
-async function handleMessage(message: any) {
+async function handleMessage(message: RuntimeMessage) {
   if (message?.type === "pomodoro:start") {
     await chrome.alarms.create(POMODORO_ALARM, {
       when: Date.now() + message.durationMs

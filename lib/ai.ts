@@ -21,8 +21,8 @@ async function callClaude(apiKey: string, prompt: string): Promise<string> {
     throw new Error(`Anthropic API error: ${response.status}`)
   }
 
-  const data = await response.json()
-  const textBlock = data.content?.find((b: any) => b.type === "text")
+  const data = (await response.json()) as { content?: { type: string; text?: string }[] }
+  const textBlock = data.content?.find((block) => block.type === "text")
   return textBlock?.text ?? ""
 }
 
