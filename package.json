@@ -8,10 +8,11 @@
     "dev": "plasmo dev",
     "build": "plasmo build",
     "package": "plasmo package",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit"
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "plasmo": "0.90.5",
@@ -27,11 +28,12 @@
     "eslint": "10.14.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.14.0",
-    "postcss": "8.4.35",
+    "postcss": "8.5.32",
     "prettier": "3.10.1",
     "tailwindcss": "3.4.1",
-    "typescript": "5.3.3",
-    "typescript-eslint": "8.72.2"
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.72.2",
+    "vitest": "5.1.2"
   },
   "manifest": {
     "name": "FocusTab AI",
