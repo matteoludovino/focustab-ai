@@ -1,15 +1,16 @@
 # Arquitetura — FocusTab AI
 
 ## Visão geral
+
 A extensão segue uma arquitetura em camadas, separando UI, estado/persistência e integrações com as APIs do Chrome:
 
 \`\`\`
 UI (newtab / popup / options)
-   ↓ usa
+↓ usa
 Hooks (usePomodoro, useTasks, useNotes, useTheme, useFocusMode)
-   ↓ leem/escrevem via
+↓ leem/escrevem via
 lib/storage.ts (chrome.storage.local)
-   ↓ eventos assíncronos
+↓ eventos assíncronos
 background.ts (service worker: alarms, notifications, declarativeNetRequest)
 \`\`\`
 
@@ -26,6 +27,7 @@ background.ts (service worker: alarms, notifications, declarativeNetRequest)
 **Componentização por feature, não por tipo.** `components/tasks`, `components/notes` etc. ao invés de uma pasta `components/` genérica — isso facilita split de código e leitura por qualquer pessoa que entre no projeto.
 
 ## Fluxo de dados do pomodoro (exemplo)
+
 1. Usuário clica "Iniciar" → hook calcula `endTimestamp` e grava no storage.
 2. Hook envia mensagem `pomodoro:start` para o background.
 3. Background cria `chrome.alarms` para o `endTimestamp`.
@@ -34,6 +36,7 @@ background.ts (service worker: alarms, notifications, declarativeNetRequest)
 6. Toda UI aberta reage à mudança de storage automaticamente.
 
 ## Considerações de performance
+
 - Sem polling desnecessário: apenas um `setInterval` de UI (1s) por painel aberto, puramente para exibição.
 - `chrome.storage.local` evitando `chrome.storage.sync` como padrão (mais rápido, sem limite de quota agressivo); sync é oferecido como opção avançada.
 - Tailwind com purge automático de classes não usadas via `content` no `tailwind.config.js`.

@@ -22,14 +22,20 @@ export function PomodoroWidget() {
       <span className="text-sm font-medium uppercase tracking-widest text-surface-900/50 dark:text-surface-100/50">
         {PHASE_LABEL[state.phase]}
       </span>
-      <span className="text-6xl font-semibold tabular-nums">{formatTime(secondsLeft)}</span>
+      <span className="text-6xl font-semibold tabular-nums">
+        {formatTime(secondsLeft)}
+      </span>
       <div className="flex gap-2">
         {state.isRunning ? (
-          <Button variant="secondary" onClick={pause}>Pausar</Button>
+          <Button variant="secondary" onClick={pause}>
+            Pausar
+          </Button>
         ) : (
           <Button onClick={start}>Iniciar</Button>
         )}
-        <Button variant="ghost" onClick={reset}>Reiniciar</Button>
+        <Button variant="ghost" onClick={reset}>
+          Reiniciar
+        </Button>
       </div>
       <span className="text-xs text-surface-900/40 dark:text-surface-100/40">
         {state.cyclesCompleted} ciclos concluídos hoje

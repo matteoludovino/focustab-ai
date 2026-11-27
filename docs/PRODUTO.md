@@ -3,6 +3,7 @@
 ## 1. Estratégia freemium
 
 **Gratuito (aquisição):**
+
 - Pomodoro completo
 - Até 10 tarefas ativas
 - Até 3 notas
@@ -10,6 +11,7 @@
 - Temas claro/escuro/sistema
 
 **Pro (retenção/monetização):**
+
 - Tarefas e notas ilimitadas
 - Blocklist ilimitada + agendamento de modo foco (ex.: ativar automaticamente em horários fixos)
 - Resumo de página com IA
@@ -38,20 +40,24 @@ A Chrome Web Store não processa mais pagamentos únicos/assinaturas dentro da p
 Pomodoro, tarefas, notas, modo foco, temas, IA com chave própria do usuário, plano local simulado.
 
 **Fase 1 — Conta e licenciamento:**
-- Login (chrome.identity / OAuth) 
+
+- Login (chrome.identity / OAuth)
 - Backend mínimo (ex.: Cloudflare Workers ou Node) para checkout (Stripe) e validação de licença
 - Proxy de IA no backend (remove necessidade de chave própria do usuário, permite cobrar por uso)
 
 **Fase 2 — Sincronização:**
+
 - Sync de tarefas/notas/configurações entre dispositivos via backend (não apenas `chrome.storage.sync`, que tem limite de ~100KB e não é ideal como única solução)
 - Resolução de conflitos simples (last-write-wins com timestamp, já usado localmente)
 
 **Fase 3 — Insights e retenção:**
+
 - Estatísticas de foco (dashboard semanal)
 - Integração com calendário (Google Calendar) para bloquear automaticamente no horário de reuniões
 - Modo foco agendado (recorrência)
 
 **Fase 4 — Expansão de plataforma:**
+
 - Versão para Edge/Firefox (o core em Plasmo já é portável, exige apenas ajustes de manifest)
 - App mobile complementar (visão de tarefas/estatísticas) — opcional, avaliar demanda antes de investir
 

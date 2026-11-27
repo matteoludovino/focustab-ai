@@ -1,5 +1,9 @@
 import { getStorage, setStorage } from "~lib/storage"
-import { STORAGE_KEYS, DEFAULT_POMODORO_SETTINGS, DEFAULT_FOCUS_MODE } from "~lib/constants"
+import {
+  STORAGE_KEYS,
+  DEFAULT_POMODORO_SETTINGS,
+  DEFAULT_FOCUS_MODE
+} from "~lib/constants"
 import { blockableDomains } from "~lib/domains"
 import type { PomodoroState } from "~lib/types"
 
@@ -32,10 +36,15 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     isRunning: false,
     cyclesCompleted: 0
   })
-  const settings = await getStorage(STORAGE_KEYS.POMODORO_SETTINGS, DEFAULT_POMODORO_SETTINGS)
+  const settings = await getStorage(
+    STORAGE_KEYS.POMODORO_SETTINGS,
+    DEFAULT_POMODORO_SETTINGS
+  )
 
   const justFinishedFocus = state.phase === "focus"
-  const cyclesCompleted = justFinishedFocus ? state.cyclesCompleted + 1 : state.cyclesCompleted
+  const cyclesCompleted = justFinishedFocus
+    ? state.cyclesCompleted + 1
+    : state.cyclesCompleted
   const nextPhase = justFinishedFocus
     ? cyclesCompleted % settings.cyclesBeforeLongBreak === 0
       ? "longBreak"
@@ -71,7 +80,9 @@ let focusSync: Promise<void> = Promise.resolve()
 function syncFocusRules(): Promise<void> {
   focusSync = focusSync
     .then(applyFocusRules)
-    .catch((error) => console.error("focus mode: could not update the blocking rule", error))
+    .catch((error) =>
+      console.error("focus mode: could not update the blocking rule", error)
+    )
   return focusSync
 }
 

@@ -35,7 +35,10 @@ export function useTasks() {
 
   const removeTask = useCallback(async (id: string) => {
     const current = await getStorage<Task[]>(STORAGE_KEYS.TASKS, [])
-    await setStorage(STORAGE_KEYS.TASKS, current.filter((t) => t.id !== id))
+    await setStorage(
+      STORAGE_KEYS.TASKS,
+      current.filter((t) => t.id !== id)
+    )
   }, [])
 
   return { tasks, addTask, toggleTask, removeTask, limitReached, setLimitReached }

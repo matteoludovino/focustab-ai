@@ -30,7 +30,8 @@ export function FocusPanel() {
           onClick={toggle}
           className={`relative h-6 w-11 rounded-full transition-colors ${
             focus.enabled ? "bg-accent-500" : "bg-surface-800/20 dark:bg-white/10"
-          }`}>
+          }`}
+        >
           <span
             className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
               focus.enabled ? "translate-x-5" : "translate-x-0.5"
@@ -66,12 +67,14 @@ export function FocusPanel() {
         {focus.blocklist.map((domain) => (
           <li
             key={domain}
-            className="flex items-center gap-1 rounded-full bg-surface-100 px-3 py-1 text-xs dark:bg-surface-800">
+            className="flex items-center gap-1 rounded-full bg-surface-100 px-3 py-1 text-xs dark:bg-surface-800"
+          >
             {domain}
             <button
               onClick={() => removeDomain(domain)}
               aria-label={`Remover ${domain}`}
-              className="text-red-500">
+              className="text-red-500"
+            >
               ×
             </button>
           </li>

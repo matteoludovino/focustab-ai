@@ -13,11 +13,17 @@ const VARIANTS: Record<string, string> = {
   danger: "bg-red-500/10 text-red-500 hover:bg-red-500/20"
 }
 
-export function Button({ variant = "primary", className = "", children, ...rest }: ButtonProps) {
+export function Button({
+  variant = "primary",
+  className = "",
+  children,
+  ...rest
+}: ButtonProps) {
   return (
     <button
       className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${className}`}
-      {...rest}>
+      {...rest}
+    >
       {children}
     </button>
   )

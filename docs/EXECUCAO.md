@@ -3,11 +3,13 @@
 ## Checklist completo de implementação
 
 **Base do projeto**
+
 - [x] Estrutura de pastas e configuração (Plasmo, TS, Tailwind)
 - [x] Wrapper de storage tipado
 - [x] Sistema de temas (claro/escuro/sistema)
 
 **Features core**
+
 - [x] Pomodoro com persistência resiliente ao service worker
 - [x] Tarefas (CRUD + limite do plano gratuito)
 - [x] Notas (CRUD + limite do plano gratuito)
@@ -16,6 +18,7 @@
 - [x] Geração de checklist com IA + conversão em tarefa
 
 **Antes de ir para produção**
+
 - [ ] Substituir ícone placeholder por identidade visual final
 - [ ] Testar build de produção (`npm run build`) carregando a pasta gerada em `chrome://extensions`
 - [ ] Revisar todas as strings de UI (copy final, sem placeholders tipo "Nova nota")

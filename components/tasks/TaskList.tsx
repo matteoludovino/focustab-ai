@@ -6,7 +6,8 @@ import { Input } from "~components/ui/Input"
 import { Badge } from "~components/ui/Badge"
 
 export function TaskList() {
-  const { tasks, addTask, toggleTask, removeTask, limitReached, setLimitReached } = useTasks()
+  const { tasks, addTask, toggleTask, removeTask, limitReached, setLimitReached } =
+    useTasks()
   const [draft, setDraft] = useState("")
 
   async function handleAdd() {
@@ -34,7 +35,8 @@ export function TaskList() {
 
       {limitReached && (
         <div className="rounded-lg bg-accent-500/10 px-3 py-2 text-xs text-accent-500">
-          Limite do plano gratuito atingido. Faça upgrade para o Pro para tarefas ilimitadas.
+          Limite do plano gratuito atingido. Faça upgrade para o Pro para tarefas
+          ilimitadas.
           <button className="ml-2 underline" onClick={() => setLimitReached(false)}>
             fechar
           </button>
@@ -45,19 +47,23 @@ export function TaskList() {
         {tasks.map((task) => (
           <li
             key={task.id}
-            className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-100 dark:hover:bg-surface-800/50">
+            className="group flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-100 dark:hover:bg-surface-800/50"
+          >
             <input
               type="checkbox"
               checked={task.done}
               onChange={() => toggleTask(task.id)}
               className="accent-accent-500"
             />
-            <span className={`flex-1 text-sm ${task.done ? "text-surface-900/30 line-through dark:text-surface-100/30" : ""}`}>
+            <span
+              className={`flex-1 text-sm ${task.done ? "text-surface-900/30 line-through dark:text-surface-100/30" : ""}`}
+            >
               {task.title}
             </span>
             <button
               onClick={() => removeTask(task.id)}
-              className="hidden text-xs text-red-500 group-hover:block">
+              className="hidden text-xs text-red-500 group-hover:block"
+            >
               remover
             </button>
           </li>

@@ -8,10 +8,7 @@ export async function setStorage<T>(key: string, value: T): Promise<void> {
   await chrome.storage.local.set({ [key]: value })
 }
 
-export function watchStorage<T>(
-  key: string,
-  callback: (value: T) => void
-): () => void {
+export function watchStorage<T>(key: string, callback: (value: T) => void): () => void {
   const listener = (
     changes: Record<string, chrome.storage.StorageChange>,
     area: string

@@ -18,7 +18,10 @@ export function PageAIActions() {
     return (
       <p className="text-xs text-surface-900/60 dark:text-surface-100/60">
         Resumo e checklist desta página com IA:{" "}
-        <button className="text-accent-500 underline" onClick={() => chrome.runtime.openOptionsPage()}>
+        <button
+          className="text-accent-500 underline"
+          onClick={() => chrome.runtime.openOptionsPage()}
+        >
           recurso Pro
         </button>
       </p>
@@ -31,15 +34,26 @@ export function PageAIActions() {
         IA nesta página
       </span>
       <div className="flex gap-2">
-        <Button variant="secondary" onClick={() => run("summary")} disabled={loading !== null}>
+        <Button
+          variant="secondary"
+          onClick={() => run("summary")}
+          disabled={loading !== null}
+        >
           {loading === "summary" ? "Resumindo..." : "Resumir"}
         </Button>
-        <Button variant="secondary" onClick={() => run("checklist")} disabled={loading !== null}>
+        <Button
+          variant="secondary"
+          onClick={() => run("checklist")}
+          disabled={loading !== null}
+        >
           {loading === "checklist" ? "Gerando..." : "Checklist"}
         </Button>
       </div>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-500/10 px-3 py-2 text-xs text-red-500"
+        >
           {error}
         </p>
       )}

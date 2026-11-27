@@ -26,7 +26,8 @@ export function Sidebar({
             active === item.key
               ? "bg-accent-500/10 text-accent-500 font-medium"
               : "text-surface-900/70 hover:bg-surface-100 dark:text-surface-100/70 dark:hover:bg-surface-800/60"
-          }`}>
+          }`}
+        >
           <span className="w-4 text-center">{item.icon}</span>
           {item.label}
         </button>

@@ -10,19 +10,25 @@ export function toBlockableDomain(input: string): string | null {
   if (!text) return null
   let hostname: string
   try {
-    hostname = new URL(/^[a-z][a-z\d+.-]*:\/\//.test(text) ? text : `https://${text}`).hostname
+    hostname = new URL(/^[a-z][a-z\d+.-]*:\/\//.test(text) ? text : `https://${text}`)
+      .hostname
   } catch {
     return null
   }
   hostname = hostname.replace(/\.$/, "").replace(/^www\./, "")
   const labels = hostname.split(".")
   const topLevel = labels[labels.length - 1] ?? ""
-  const valid = labels.length >= 2 && labels.every((label) => LABEL.test(label)) && !/^\d+$/.test(topLevel)
+  const valid =
+    labels.length >= 2 &&
+    labels.every((label) => LABEL.test(label)) &&
+    !/^\d+$/.test(topLevel)
   return valid ? hostname : null
 }
 
 /** The blocklist's valid domains, once each. */
 export function blockableDomains(blocklist: string[]): string[] {
-  const domains = blocklist.map(toBlockableDomain).filter((domain): domain is string => domain !== null)
+  const domains = blocklist
+    .map(toBlockableDomain)
+    .filter((domain): domain is string => domain !== null)
   return [...new Set(domains)]
 }

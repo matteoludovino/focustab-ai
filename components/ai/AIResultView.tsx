@@ -11,7 +11,10 @@ export function AIResultView({ result }: { result: AIResult }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="truncate text-xs text-surface-900/50 dark:text-surface-100/50" title={result.pageUrl}>
+      <p
+        className="truncate text-xs text-surface-900/50 dark:text-surface-100/50"
+        title={result.pageUrl}
+      >
         {result.kind === "summary" ? "Resumo de" : "Checklist de"} {result.pageTitle}
       </p>
       {result.kind === "summary" ? (
@@ -23,7 +26,8 @@ export function AIResultView({ result }: { result: AIResult }) {
               <span>{item}</span>
               <button
                 className="shrink-0 text-xs text-accent-500 underline"
-                onClick={() => addTask(item)}>
+                onClick={() => addTask(item)}
+              >
                 + tarefa
               </button>
             </li>

@@ -24,5 +24,9 @@ export async function readActivePage(): Promise<PageContent> {
   } catch {
     throw new PageUnreadable()
   }
-  return { title: tab.title ?? tab.url ?? "", url: tab.url ?? "", text: typeof text === "string" ? text.trim() : "" }
+  return {
+    title: tab.title ?? tab.url ?? "",
+    url: tab.url ?? "",
+    text: typeof text === "string" ? text.trim() : ""
+  }
 }

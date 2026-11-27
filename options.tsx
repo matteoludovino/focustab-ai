@@ -14,14 +14,17 @@ function OptionsPage() {
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
-    getStorage<AISettings>(STORAGE_KEYS.AI_SETTINGS, { apiKey: "", enabled: false }).then((s) =>
-      setApiKey(s.apiKey)
+    getStorage<AISettings>(STORAGE_KEYS.AI_SETTINGS, { apiKey: "", enabled: false }).then(
+      (s) => setApiKey(s.apiKey)
     )
     getStorage<PlanTier>(STORAGE_KEYS.PLAN, "free").then(setPlan)
   }, [])
 
   async function handleSave() {
-    await setStorage<AISettings>(STORAGE_KEYS.AI_SETTINGS, { apiKey, enabled: Boolean(apiKey) })
+    await setStorage<AISettings>(STORAGE_KEYS.AI_SETTINGS, {
+      apiKey,
+      enabled: Boolean(apiKey)
+    })
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
   }
@@ -39,11 +42,13 @@ function OptionsPage() {
       <Card className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Plano</h2>
-          <Badge tone={plan === "pro" ? "pro" : "neutral"}>{plan === "pro" ? "Pro" : "Gratuito"}</Badge>
+          <Badge tone={plan === "pro" ? "pro" : "neutral"}>
+            {plan === "pro" ? "Pro" : "Gratuito"}
+          </Badge>
         </div>
         <p className="text-sm text-surface-900/60 dark:text-surface-100/60">
-          Ambiente de demonstração local. Em produção, este estado deve vir da validação de
-          licença/assinatura do backend.
+          Ambiente de demonstração local. Em produção, este estado deve vir da validação
+          de licença/assinatura do backend.
         </p>
         <Button variant="secondary" onClick={togglePlan}>
           {plan === "pro" ? "Voltar para o gratuito" : "Simular upgrade para o Pro"}
@@ -53,8 +58,8 @@ function OptionsPage() {
       <Card className="flex flex-col gap-3">
         <h2 className="font-semibold">Chave de API (Anthropic)</h2>
         <p className="text-sm text-surface-900/60 dark:text-surface-100/60">
-          Necessária para os recursos de IA (resumo e checklist). Armazenada apenas localmente no
-          seu navegador.
+          Necessária para os recursos de IA (resumo e checklist). Armazenada apenas
+          localmente no seu navegador.
         </p>
         <Input
           type="password"

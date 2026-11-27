@@ -27,13 +27,18 @@ export function usePomodoro() {
   const [secondsLeft, setSecondsLeft] = useState(settings.focusMinutes * 60)
 
   useEffect(() => {
-    getStorage(STORAGE_KEYS.POMODORO_SETTINGS, DEFAULT_POMODORO_SETTINGS).then(setSettings)
+    getStorage(STORAGE_KEYS.POMODORO_SETTINGS, DEFAULT_POMODORO_SETTINGS).then(
+      setSettings
+    )
     getStorage(STORAGE_KEYS.POMODORO_STATE, INITIAL_STATE).then(setState)
     const unwatchSettings = watchStorage<PomodoroSettings>(
       STORAGE_KEYS.POMODORO_SETTINGS,
       setSettings
     )
-    const unwatchState = watchStorage<PomodoroState>(STORAGE_KEYS.POMODORO_STATE, setState)
+    const unwatchState = watchStorage<PomodoroState>(
+      STORAGE_KEYS.POMODORO_STATE,
+      setState
+    )
     return () => {
       unwatchSettings()
       unwatchState()
@@ -59,7 +64,12 @@ export function usePomodoro() {
     // Resumes a paused phase where it stopped; otherwise starts the phase from its full length.
     const durationMs = state.remainingMs ?? phaseDurationMs(state.phase, settings)
     const endTimestamp = Date.now() + durationMs
-    const next: PomodoroState = { ...state, isRunning: true, endTimestamp, remainingMs: null }
+    const next: PomodoroState = {
+      ...state,
+      isRunning: true,
+      endTimestamp,
+      remainingMs: null
+    }
     await setStorage(STORAGE_KEYS.POMODORO_STATE, next)
     chrome.runtime.sendMessage({
       type: "pomodoro:start",
@@ -69,8 +79,15 @@ export function usePomodoro() {
   }, [state, settings])
 
   const pause = useCallback(async () => {
-    const remainingMs = state.endTimestamp ? Math.max(0, state.endTimestamp - Date.now()) : null
-    const next: PomodoroState = { ...state, isRunning: false, endTimestamp: null, remainingMs }
+    const remainingMs = state.endTimestamp
+      ? Math.max(0, state.endTimestamp - Date.now())
+      : null
+    const next: PomodoroState = {
+      ...state,
+      isRunning: false,
+      endTimestamp: null,
+      remainingMs
+    }
     await setStorage(STORAGE_KEYS.POMODORO_STATE, next)
     chrome.runtime.sendMessage({ type: "pomodoro:pause" })
   }, [state])

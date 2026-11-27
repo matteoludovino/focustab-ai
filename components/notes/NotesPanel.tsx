@@ -21,12 +21,16 @@ export function NotesPanel() {
       <Card className="w-56 shrink-0">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Notas</h2>
-          <Button variant="ghost" onClick={createNote}>+ Nova</Button>
+          <Button variant="ghost" onClick={createNote}>
+            + Nova
+          </Button>
         </div>
         {limitReached && (
           <p className="mb-2 rounded-lg bg-accent-500/10 px-2 py-1.5 text-xs text-accent-500">
             Limite do plano gratuito atingido.
-            <button className="ml-1 underline" onClick={() => setLimitReached(false)}>fechar</button>
+            <button className="ml-1 underline" onClick={() => setLimitReached(false)}>
+              fechar
+            </button>
           </p>
         )}
         <ul className="flex flex-col gap-1">
@@ -38,7 +42,8 @@ export function NotesPanel() {
                   note.id === activeId
                     ? "bg-accent-500/10 text-accent-500"
                     : "hover:bg-surface-100 dark:hover:bg-surface-800/50"
-                }`}>
+                }`}
+              >
                 {note.title || "Sem título"}
               </button>
             </li>
