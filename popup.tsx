@@ -4,6 +4,7 @@ import { usePomodoro } from "~hooks/usePomodoro"
 import { useTasks } from "~hooks/useTasks"
 import { Button } from "~components/ui/Button"
 import { Input } from "~components/ui/Input"
+import { PageAIActions } from "~components/ai/PageAIActions"
 
 function formatTime(totalSeconds: number) {
   const minutes = Math.floor(totalSeconds / 60)
@@ -49,6 +50,8 @@ function IndexPopup() {
         />
         <Button variant="secondary" onClick={handleAdd}>+</Button>
       </div>
+
+      <PageAIActions />
     </div>
   )
 }

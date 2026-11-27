@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   POMODORO_SETTINGS: "focustab:pomodoro-settings",
   POMODORO_STATE: "focustab:pomodoro-state",
   AI_SETTINGS: "focustab:ai-settings",
+  AI_LAST_RESULT: "focustab:ai-last-result",
   FOCUS_MODE: "focustab:focus-mode",
   PLAN: "focustab:plan"
 } as const

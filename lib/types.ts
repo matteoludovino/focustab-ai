@@ -38,6 +38,16 @@ export interface AISettings {
   enabled: boolean
 }
 
+/** The latest summary or checklist made from a page. */
+export interface AIResult {
+  kind: "summary" | "checklist"
+  pageTitle: string
+  pageUrl: string
+  /** The summary's text, or the checklist's items one per line. */
+  text: string
+  createdAt: number
+}
+
 export type PlanTier = "free" | "pro"
 
 export interface FocusModeState {
