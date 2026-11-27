@@ -1,9 +1,10 @@
 import { getStorage, setStorage } from "~lib/storage"
-import { STORAGE_KEYS, DEFAULT_POMODORO_SETTINGS } from "~lib/constants"
+import { STORAGE_KEYS, DEFAULT_POMODORO_SETTINGS, DEFAULT_FOCUS_MODE } from "~lib/constants"
+import { blockableDomains } from "~lib/domains"
 import type { PomodoroState } from "~lib/types"
 
 const POMODORO_ALARM = "focustab-pomodoro"
-const FOCUS_RULE_ID_BASE = 1000
+const FOCUS_RULE_ID = 1
 
 chrome.runtime.onMessage.addListener((message) => {
   handleMessage(message)
@@ -18,9 +19,6 @@ async function handleMessage(message: any) {
   }
   if (message?.type === "pomodoro:pause" || message?.type === "pomodoro:reset") {
     await chrome.alarms.clear(POMODORO_ALARM)
-  }
-  if (message?.type === "focus:toggle") {
-    await applyFocusRules(message.enabled, message.blocklist)
   }
 }
 
@@ -60,27 +58,47 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   })
 })
 
-async function applyFocusRules(enabled: boolean, blocklist: string[]) {
+/*
+ * Focus mode. The stored state is the source of truth: the blocking rule is rebuilt from it whenever it
+ * changes, and again when the extension is installed or updated and when the browser starts, so the rule
+ * can't drift from what the user sees. Runs one at a time, each reading the latest state.
+ */
+let focusSync: Promise<void> = Promise.resolve()
+
+function syncFocusRules(): Promise<void> {
+  focusSync = focusSync
+    .then(applyFocusRules)
+    .catch((error) => console.error("focus mode: could not update the blocking rule", error))
+  return focusSync
+}
+
+async function applyFocusRules(): Promise<void> {
+  const focus = await getStorage(STORAGE_KEYS.FOCUS_MODE, DEFAULT_FOCUS_MODE)
+  const domains = blockableDomains(focus.blocklist)
   const existing = await chrome.declarativeNetRequest.getDynamicRules()
-  const removeRuleIds = existing.map((r) => r.id)
-
-  if (!enabled) {
-    await chrome.declarativeNetRequest.updateDynamicRules({ removeRuleIds })
-    return
-  }
-
-  const addRules = blocklist.map((domain, index) => ({
-    id: FOCUS_RULE_ID_BASE + index,
-    priority: 1,
-    action: { type: "block" as const },
-    condition: {
-      urlFilter: `||${domain}`,
-      resourceTypes: ["main_frame" as const]
-    }
-  }))
-
+  const addRules: chrome.declarativeNetRequest.Rule[] =
+    focus.enabled && domains.length > 0
+      ? [
+          {
+            id: FOCUS_RULE_ID,
+            priority: 1,
+            action: { type: chrome.declarativeNetRequest.RuleActionType.BLOCK },
+            condition: {
+              // Matches each domain and its subdomains.
+              requestDomains: domains,
+              resourceTypes: [chrome.declarativeNetRequest.ResourceType.MAIN_FRAME]
+            }
+          }
+        ]
+      : []
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds,
+    removeRuleIds: existing.map((rule) => rule.id),
     addRules
   })
 }
+
+chrome.runtime.onInstalled.addListener(() => void syncFocusRules())
+chrome.runtime.onStartup.addListener(() => void syncFocusRules())
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && STORAGE_KEYS.FOCUS_MODE in changes) void syncFocusRules()
+})

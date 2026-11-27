@@ -32,7 +32,7 @@
       "notifications",
       "scripting",
       "activeTab",
-      "declarativeNetRequestWithHostAccess"
+      "declarativeNetRequest"
     ],
     "host_permissions": [
       "https://api.anthropic.com/*"
