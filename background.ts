@@ -1,102 +1,102 @@
-import { getStorage, setStorage } from "~lib/storage"
+import { getStorage, updateStorage } from "~lib/storage"
 import {
   STORAGE_KEYS,
   DEFAULT_POMODORO_SETTINGS,
   DEFAULT_FOCUS_MODE
 } from "~lib/constants"
 import { focusRules } from "~lib/focus"
-import type { RuntimeMessage } from "~lib/messages"
+import { finishPhase, hasEnded, INITIAL_POMODORO } from "~lib/pomodoro"
 import type { PomodoroState } from "~lib/types"
+
+/*
+ * The service worker. It takes no messages: the pages only write state to storage, and the worker keeps
+ * what Chrome must do in step with it (the alarm that ends a pomodoro phase, the focus mode's blocking
+ * rule), on every change and again when the extension is installed or updated and when the browser
+ * starts.
+ */
 
 const POMODORO_ALARM = "focustab-pomodoro"
 
-chrome.runtime.onMessage.addListener((message) => {
-  handleMessage(message)
-  return false
-})
+// Pomodoro
 
-async function handleMessage(message: RuntimeMessage) {
-  if (message?.type === "pomodoro:start") {
-    await chrome.alarms.create(POMODORO_ALARM, {
-      when: Date.now() + message.durationMs
-    })
-  }
-  if (message?.type === "pomodoro:pause" || message?.type === "pomodoro:reset") {
+async function syncPomodoroAlarm(state: PomodoroState): Promise<void> {
+  if (state.isRunning && state.endTimestamp) {
+    await chrome.alarms.create(POMODORO_ALARM, { when: state.endTimestamp })
+  } else {
     await chrome.alarms.clear(POMODORO_ALARM)
   }
 }
 
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name !== POMODORO_ALARM) return
-
-  const state = await getStorage<PomodoroState>(STORAGE_KEYS.POMODORO_STATE, {
-    phase: "focus",
-    endTimestamp: null,
-    remainingMs: null,
-    isRunning: false,
-    cyclesCompleted: 0
-  })
+/** Ends the running phase if its time is up, and says so. */
+async function finishPomodoroPhase(): Promise<void> {
   const settings = await getStorage(
     STORAGE_KEYS.POMODORO_SETTINGS,
     DEFAULT_POMODORO_SETTINGS
   )
-
-  const justFinishedFocus = state.phase === "focus"
-  const cyclesCompleted = justFinishedFocus
-    ? state.cyclesCompleted + 1
-    : state.cyclesCompleted
-  const nextPhase = justFinishedFocus
-    ? cyclesCompleted % settings.cyclesBeforeLongBreak === 0
-      ? "longBreak"
-      : "shortBreak"
-    : "focus"
-
-  await setStorage<PomodoroState>(STORAGE_KEYS.POMODORO_STATE, {
-    phase: nextPhase,
-    endTimestamp: null,
-    remainingMs: null,
-    isRunning: false,
-    cyclesCompleted
+  let finished: PomodoroState | null = null
+  await updateStorage(STORAGE_KEYS.POMODORO_STATE, INITIAL_POMODORO, (current) => {
+    const next = finishPhase(current, settings, Date.now())
+    if (next !== current) finished = current
+    return next
   })
+  if (finished) notifyPhaseEnd(finished)
+}
 
+function notifyPhaseEnd(ended: PomodoroState): void {
+  const focus = ended.phase === "focus"
   const icons = chrome.runtime.getManifest().icons as Record<string, string> | undefined
   chrome.notifications.create({
     type: "basic",
     iconUrl: chrome.runtime.getURL(icons?.["128"] ?? ""),
-    title: justFinishedFocus ? "Foco concluído" : "Pausa concluída",
-    message: justFinishedFocus
-      ? "Hora de uma pausa. Respire um pouco."
-      : "Vamos voltar ao foco?"
+    title: focus ? "Foco concluído" : "Pausa concluída",
+    message: focus ? "Hora de uma pausa. Respire um pouco." : "Vamos voltar ao foco?"
   })
+}
+
+/** After a restart the alarm may be gone: a phase that ended meanwhile is finished, others rescheduled. */
+async function restorePomodoro(): Promise<void> {
+  const state = await getStorage(STORAGE_KEYS.POMODORO_STATE, INITIAL_POMODORO)
+  if (hasEnded(state, Date.now())) await finishPomodoroPhase()
+  else await syncPomodoroAlarm(state)
+}
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === POMODORO_ALARM) void finishPomodoroPhase()
 })
 
-/*
- * Focus mode. The stored state is the source of truth: the blocking rule is rebuilt from it whenever it
- * changes, and again when the extension is installed or updated and when the browser starts, so the rule
- * can't drift from what the user sees. Runs one at a time, each reading the latest state.
- */
+// Focus mode (one rebuild at a time, each reading the latest state)
+
 let focusSync: Promise<void> = Promise.resolve()
 
 function syncFocusRules(): Promise<void> {
   focusSync = focusSync
-    .then(applyFocusRules)
+    .then(async () => {
+      const focus = await getStorage(STORAGE_KEYS.FOCUS_MODE, DEFAULT_FOCUS_MODE)
+      const existing = await chrome.declarativeNetRequest.getDynamicRules()
+      await chrome.declarativeNetRequest.updateDynamicRules({
+        removeRuleIds: existing.map((rule) => rule.id),
+        addRules: focusRules(focus)
+      })
+    })
     .catch((error) =>
       console.error("focus mode: could not update the blocking rule", error)
     )
   return focusSync
 }
 
-async function applyFocusRules(): Promise<void> {
-  const focus = await getStorage(STORAGE_KEYS.FOCUS_MODE, DEFAULT_FOCUS_MODE)
-  const existing = await chrome.declarativeNetRequest.getDynamicRules()
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: existing.map((rule) => rule.id),
-    addRules: focusRules(focus)
-  })
+// Wiring
+
+function restore(): void {
+  void syncFocusRules()
+  void restorePomodoro()
 }
 
-chrome.runtime.onInstalled.addListener(() => void syncFocusRules())
-chrome.runtime.onStartup.addListener(() => void syncFocusRules())
+chrome.runtime.onInstalled.addListener(restore)
+chrome.runtime.onStartup.addListener(restore)
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === "local" && STORAGE_KEYS.FOCUS_MODE in changes) void syncFocusRules()
+  if (area !== "local") return
+  if (STORAGE_KEYS.FOCUS_MODE in changes) void syncFocusRules()
+  const pomodoro = changes[STORAGE_KEYS.POMODORO_STATE]
+  if (pomodoro)
+    void syncPomodoroAlarm((pomodoro.newValue as PomodoroState) ?? INITIAL_POMODORO)
 })
