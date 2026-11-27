@@ -22,7 +22,7 @@ export function PomodoroWidget() {
       <span className="text-sm font-medium uppercase tracking-widest text-surface-900/50 dark:text-surface-100/50">
         {PHASE_LABEL[state.phase]}
       </span>
-      <span className="text-6xl font-semibold tabular-nums">
+      <span role="timer" className="text-6xl font-semibold tabular-nums">
         {formatTime(secondsLeft)}
       </span>
       <div className="flex gap-2">

@@ -36,7 +36,7 @@ function IndexPopup() {
       </div>
 
       <div className="flex flex-col items-center gap-2 rounded-xl2 bg-surface-100 py-4 dark:bg-surface-800">
-        <span className="text-3xl font-semibold tabular-nums">
+        <span role="timer" className="text-3xl font-semibold tabular-nums">
           {formatTime(secondsLeft)}
         </span>
         <Button
