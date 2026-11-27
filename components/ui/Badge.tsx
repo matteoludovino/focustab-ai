@@ -1,4 +1,12 @@
-export function Badge({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "pro" }) {
+import type { ReactNode } from "react"
+
+export function Badge({
+  children,
+  tone = "neutral"
+}: {
+  children: ReactNode
+  tone?: "neutral" | "pro"
+}) {
   const styles =
     tone === "pro"
       ? "bg-accent-500/10 text-accent-500"

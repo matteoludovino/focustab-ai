@@ -16,8 +16,9 @@ export function watchStorage<T>(
     changes: Record<string, chrome.storage.StorageChange>,
     area: string
   ) => {
-    if (area === "local" && key in changes) {
-      callback(changes[key].newValue as T)
+    const change = changes[key]
+    if (area === "local" && change) {
+      callback(change.newValue as T)
     }
   }
   chrome.storage.onChanged.addListener(listener)
