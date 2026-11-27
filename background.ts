@@ -50,9 +50,10 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     cyclesCompleted
   })
 
+  const icons = chrome.runtime.getManifest().icons as Record<string, string> | undefined
   chrome.notifications.create({
     type: "basic",
-    iconUrl: "icon.png",
+    iconUrl: chrome.runtime.getURL(icons?.["128"] ?? ""),
     title: justFinishedFocus ? "Foco concluído" : "Pausa concluída",
     message: justFinishedFocus
       ? "Hora de uma pausa. Respire um pouco."
