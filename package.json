@@ -8,12 +8,14 @@
     "dev": "plasmo dev",
     "build": "plasmo build",
     "package": "plasmo package",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p server",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait",
+    "test:server": "npm test -w server"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
@@ -53,5 +55,8 @@
     "host_permissions": [
       "https://api.anthropic.com/*"
     ]
-  }
+  },
+  "workspaces": [
+    "server"
+  ]
 }

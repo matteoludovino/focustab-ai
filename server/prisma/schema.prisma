@@ -1,0 +1,18 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Someone with an account: signing in with an email code creates it.
+model User {
+  id        String   @id @db.Uuid
+  /// Lowercased.
+  email     String   @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("users")
+}
