@@ -30,6 +30,8 @@ The webhook comes in step 5, once the server has an address.
 - An SMTP provider with a verified sender (Brevo, Resend, Postmark… all have free tiers):
   `SMTP_URL` as `smtps://<user>:<password>@<host>:465`, and `MAIL_FROM` as
   `FocusTab AI <no-reply@your-domain>`.
+- A contact address for `CONTACT_EMAIL`: the privacy policy at `/privacy` shows it, and the Web
+  Store listing links to that page.
 - An Anthropic API key for `ANTHROPIC_API_KEY`. `AI_DAILY_LIMIT` (50) bounds what each Pro account
   can spend per day; set a monthly spend limit in the Anthropic Console too.
 

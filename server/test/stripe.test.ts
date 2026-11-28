@@ -114,8 +114,10 @@ describe.skipIf(!key || !price)("Stripe contract", () => {
       metadata: { userId, env }
     })
     expect(state!.currentPeriodEnd!.getTime()).toBeGreaterThan(Date.now())
-    await stripe.subscriptions.cancel(created.id)
+    await gateway.cancelSubscription(created.id)
     expect((await gateway.retrieveSubscription(created.id))?.status).toBe("canceled")
+    await gateway.cancelSubscription(created.id) // again: already cancelled is fine
+    await gateway.cancelSubscription("sub_does_not_exist")
     expect(await gateway.retrieveSubscription("sub_does_not_exist")).toBeNull()
   }, 30_000)
 })

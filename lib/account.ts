@@ -42,6 +42,12 @@ export async function signOut(): Promise<void> {
     await api("/api/auth/session", { method: "DELETE", token }).catch(() => undefined)
 }
 
+/** Deletes the account on the server (cancelling any subscription), then forgets it here. */
+export async function deleteAccount(): Promise<void> {
+  await api("/api/account", { method: "DELETE", token: await getToken() })
+  await chrome.storage.local.remove([STORAGE_KEYS.SESSION, STORAGE_KEYS.ACCOUNT])
+}
+
 /** Reads the account again; signs out here if the server no longer knows the session. */
 export async function refreshAccount(): Promise<Account | null> {
   const token = await getToken()

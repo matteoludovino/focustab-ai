@@ -10,6 +10,7 @@ import type { Clock } from "./clock.ts"
 import type { Db } from "./db.ts"
 import type { Env } from "./env.ts"
 import { errorHandler } from "./http/errors.ts"
+import { privacyPolicy } from "./legal/privacy.ts"
 import { RateLimiter } from "./http/rate-limiter.ts"
 import type { Mailer } from "./mail/mailer.ts"
 
@@ -35,6 +36,10 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     await deps.db.$queryRaw`SELECT 1`
     return { ok: true }
   })
+
+  app.get("/privacy", async (_request, reply) =>
+    reply.type("text/html").send(privacyPolicy(deps.env.CONTACT_EMAIL))
+  )
 
   const limiter = new RateLimiter(deps.clock)
   const subscriptions = new Subscriptions(

@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures"
-import { emailedCode, newEmail, signInExtension } from "./server"
+import { account, emailedCode, newEmail, signInExtension } from "./server"
 
 test("signs in from the options page with an emailed code, and out again", async ({
   extension
@@ -60,5 +60,30 @@ test("subscribes through checkout, and cancels in the portal", async ({ extensio
   await expect(options.getByText("Gratuito")).toBeVisible()
   await expect(
     options.getByRole("button", { name: "Assinar o Pro de novo" })
+  ).toBeVisible()
+})
+
+test("deletes the account, cancelling the subscription", async ({ extension }) => {
+  const { token } = await signInExtension(extension, { pro: true })
+  const options = await extension.open("options.html")
+  await expect(options.getByText("Pro", { exact: true })).toBeVisible()
+
+  await options.getByRole("button", { name: "Excluir conta" }).click()
+  await options.getByRole("button", { name: "Manter" }).click() // changed their mind
+  await options.getByRole("button", { name: "Excluir conta" }).click()
+  await options.getByRole("button", { name: "Excluir minha conta" }).click()
+  await expect(options.getByLabel("E-mail")).toBeVisible()
+  expect(await extension.read("focustab:session")).toBeUndefined()
+  await expect(account(token)).rejects.toThrow(/401/)
+})
+
+test("links to the privacy policy", async ({ extension }) => {
+  const options = await extension.open("options.html")
+  const policy = extension.context.waitForEvent("page")
+  await options.getByRole("link", { name: "Política de privacidade" }).click()
+  await expect(
+    (await policy).getByRole("heading", {
+      name: "Política de privacidade do FocusTab AI"
+    })
   ).toBeVisible()
 })

@@ -22,6 +22,8 @@ services:
         sync: false # smtps://user:password@host:465 from an email provider: sign-in codes go out by email
       - key: MAIL_FROM
         sync: false # "FocusTab AI <no-reply@your-domain>", a sender the provider has verified
+      - key: CONTACT_EMAIL
+        sync: false # where people write about their data: the privacy policy (/privacy) shows it
       - key: ANTHROPIC_API_KEY
         sync: false # the key page AI runs on (sk-ant-…)
       - key: AI_DAILY_LIMIT

@@ -67,6 +67,33 @@ export class Subscriptions {
     })
   }
 
+  /**
+   * Closes an account: its subscriptions are cancelled at Stripe first (if that fails, nothing is
+   * deleted, so no one keeps paying for an account that's gone), then the account and everything
+   * about it is deleted. Stripe keeps its own payment records.
+   */
+  async closeAccount(user: User): Promise<void> {
+    const open = await this.db.subscription.findMany({
+      where: { userId: user.id, status: { notIn: ["canceled", "incomplete_expired"] } }
+    })
+    try {
+      for (const subscription of open)
+        await this.gateway.cancelSubscription(subscription.id)
+    } catch (error) {
+      throw new ApiError(
+        503,
+        "billing_unavailable",
+        "The subscription couldn't be cancelled right now. Try again shortly.",
+        {},
+        error
+      )
+    }
+    await this.db.$transaction([
+      this.db.loginCode.deleteMany({ where: { email: user.email } }),
+      this.db.user.delete({ where: { id: user.id } })
+    ])
+  }
+
   /** A checkout page for the Pro plan. */
   async checkout(
     user: User,

@@ -43,6 +43,12 @@ export function authRoutes(
     return reply.status(204).send()
   })
 
+  app.delete("/api/account", async (request, reply) => {
+    const { user } = await currentUser(deps.db, deps.clock, request)
+    await services.subscriptions.closeAccount(user)
+    return reply.status(204).send()
+  })
+
   app.get("/api/account", async (request): Promise<Account> => {
     const { user } = await currentUser(deps.db, deps.clock, request)
     return accountOf(user, services)

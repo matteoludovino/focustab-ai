@@ -2,8 +2,15 @@ import { useState, type FormEvent } from "react"
 import "~style.css"
 import type { Account } from "~shared/api"
 import { useAccount } from "~hooks/useAccount"
-import { openBilling, refreshAccount, requestCode, signIn, signOut } from "~lib/account"
-import { ApiError } from "~lib/api"
+import {
+  deleteAccount,
+  openBilling,
+  refreshAccount,
+  requestCode,
+  signIn,
+  signOut
+} from "~lib/account"
+import { API_URL, ApiError } from "~lib/api"
 import { Badge } from "~components/ui/Badge"
 import { Button } from "~components/ui/Button"
 import { Card } from "~components/ui/Card"
@@ -24,6 +31,8 @@ function problem(error: unknown): string {
       return "Código errado. Confira o e-mail e tente de novo."
     case "code_expired":
       return "Esse código venceu ou já foi usado. Peça um novo."
+    case "billing_unavailable":
+      return "Não consegui cancelar a assinatura agora, então nada foi apagado. Tente de novo em instantes."
     default:
       return "Algo deu errado. Tente de novo."
   }
@@ -210,7 +219,56 @@ function SignedIn({ account }: { account: Account }) {
           </p>
         )}
       </Card>
+
+      <DeleteAccount />
     </>
+  )
+}
+
+/** Deleting the account, after a second click. */
+function DeleteAccount() {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  async function remove() {
+    setBusy(true)
+    setError("")
+    try {
+      await deleteAccount()
+    } catch (e) {
+      setError(problem(e))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-semibold">Excluir conta</h2>
+      <p className={muted}>
+        Cancela a assinatura na hora e apaga sua conta do servidor. Tarefas e notas
+        continuam neste navegador.
+      </p>
+      {confirming ? (
+        <div className="flex gap-2">
+          <Button variant="danger" disabled={busy} onClick={remove}>
+            {busy ? "Excluindo..." : "Excluir minha conta"}
+          </Button>
+          <Button variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>
+            Manter
+          </Button>
+        </div>
+      ) : (
+        <Button variant="ghost" onClick={() => setConfirming(true)}>
+          Excluir conta
+        </Button>
+      )}
+      {error && (
+        <p role="alert" className="text-xs text-red-500">
+          {error}
+        </p>
+      )}
+    </Card>
   )
 }
 
@@ -224,6 +282,14 @@ function OptionsPage() {
       ) : (
         <SignIn />
       )}
+      <a
+        className="text-center text-xs text-surface-900/50 underline dark:text-surface-100/50"
+        href={`${API_URL}/privacy`}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Política de privacidade
+      </a>
     </div>
   )
 }

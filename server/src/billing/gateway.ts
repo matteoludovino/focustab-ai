@@ -37,6 +37,8 @@ export interface BillingGateway {
   checkoutSubscription(sessionId: string): Promise<string | null>
   /** Null if it doesn't exist. */
   retrieveSubscription(id: string): Promise<SubscriptionState | null>
+  /** Ends a subscription now (no refund); one already ended or gone is fine. */
+  cancelSubscription(id: string): Promise<void>
   /** Checks a webhook's signature (throws InvalidSignature) and says what it's about. */
   readEvent(rawBody: Buffer, signature: string | undefined): BillingEvent
 }

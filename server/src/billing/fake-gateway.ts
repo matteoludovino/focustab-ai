@@ -52,6 +52,18 @@ export class FakeBilling implements BillingGateway {
     return this.subscriptions.get(id) ?? null
   }
 
+  /** Set to make the next cancellation fail, as Stripe being unreachable would. */
+  failNextCancel = false
+
+  async cancelSubscription(id: string): Promise<void> {
+    if (this.failNextCancel) {
+      this.failNextCancel = false
+      throw new Error("Stripe unreachable")
+    }
+    const subscription = this.subscriptions.get(id)
+    if (subscription) this.subscriptions.set(id, { ...subscription, status: "canceled" })
+  }
+
   readEvent(rawBody: Buffer, signature: string | undefined): BillingEvent {
     if (signature !== "fake") throw new InvalidSignature("not signed")
     return billingEventOf(JSON.parse(rawBody.toString("utf8")))

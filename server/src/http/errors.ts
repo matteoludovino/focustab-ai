@@ -7,9 +7,10 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
-    readonly headers: Record<string, string> = {}
+    readonly headers: Record<string, string> = {},
+    cause?: unknown
   ) {
-    super(message)
+    super(message, { cause })
     this.name = "ApiError"
   }
 }

@@ -50,6 +50,8 @@ const schema = z
       .default("local"),
     /** Calls Claude for page AI. Unset outside production, canned answers stand in. */
     ANTHROPIC_API_KEY: z.string().startsWith("sk-ant-").optional(),
+    /** Where people write about their data (shown in the privacy policy). */
+    CONTACT_EMAIL: z.email().optional(),
     /** Page AI answers per Pro user and day: bounds what one account can cost. */
     AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50)
   })
@@ -66,6 +68,10 @@ const schema = z
       message: "Stripe's key, price and webhook secret are required in production"
     }
   )
+  .refine((env) => env.NODE_ENV !== "production" || env.CONTACT_EMAIL, {
+    path: ["CONTACT_EMAIL"],
+    message: "required in production (the privacy policy shows it)"
+  })
   .refine((env) => env.NODE_ENV !== "production" || env.ANTHROPIC_API_KEY, {
     path: ["ANTHROPIC_API_KEY"],
     message: "required in production"

@@ -104,6 +104,21 @@ export class StripeGateway implements BillingGateway {
     }
   }
 
+  async cancelSubscription(id: string): Promise<void> {
+    try {
+      await this.stripe.subscriptions.cancel(id)
+    } catch (error) {
+      // Already cancelled, or gone: either way it no longer bills.
+      if (
+        error instanceof Stripe.errors.StripeInvalidRequestError &&
+        (error.code === "resource_missing" || /canceled/.test(error.message))
+      ) {
+        return
+      }
+      throw error
+    }
+  }
+
   readEvent(rawBody: Buffer, signature: string | undefined): BillingEvent {
     if (!this.webhookSecret || !signature) throw new InvalidSignature("no signature")
     let event: Stripe.Event
