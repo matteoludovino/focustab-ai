@@ -1,18 +1,19 @@
-import { useCallback, useEffect, useState } from "react"
-import { generateChecklist, summarizePage } from "~lib/ai"
+import { useCallback, useState } from "react"
+import { useLastAIResult } from "~hooks/useLastAIResult"
+import { AIError, askAboutPage, type AIErrorCode } from "~lib/ai"
 import { STORAGE_KEYS } from "~lib/constants"
 import { PageUnreadable, readActivePage } from "~lib/page"
-import { getStorage, setStorage, watchStorage } from "~lib/storage"
+import { getStorage, setStorage } from "~lib/storage"
 import type { AIResult, AISettings } from "~lib/types"
 
-/** The latest result, kept so the new tab can show it after the popup closes. */
-export function useLastAIResult() {
-  const [result, setResult] = useState<AIResult | null>(null)
-  useEffect(() => {
-    getStorage<AIResult | null>(STORAGE_KEYS.AI_LAST_RESULT, null).then(setResult)
-    return watchStorage<AIResult | null>(STORAGE_KEYS.AI_LAST_RESULT, setResult)
-  }, [])
-  return result
+const AI_ERRORS: Record<AIErrorCode, string> = {
+  invalid_key: "A chave de API foi recusada. Confira a chave na tela de opções.",
+  rate_limited:
+    "Muitos pedidos seguidos para a sua chave. Espere um pouco e tente de novo.",
+  overloaded: "O serviço da Anthropic está ocupado agora. Tente de novo em instantes.",
+  offline: "Não consegui falar com a Anthropic. Confira sua conexão e tente de novo.",
+  refused: "A IA não pôde responder sobre esta página.",
+  failed: "A IA não conseguiu responder agora. Tente de novo."
 }
 
 /** Summarizes, or turns into a checklist, the page the user is on. */
@@ -38,24 +39,23 @@ export function usePageAI() {
         setError("Não encontrei texto nesta página.")
         return
       }
-      const text =
-        kind === "summary"
-          ? await summarizePage(settings.apiKey, page.text)
-          : await generateChecklist(settings.apiKey, page.text)
+      const answer = await askAboutPage(kind, settings.apiKey, page)
       await setStorage<AIResult>(STORAGE_KEYS.AI_LAST_RESULT, {
         kind,
         pageTitle: page.title,
         pageUrl: page.url,
-        text,
+        items: answer.items,
+        truncated: answer.truncated,
         createdAt: Date.now()
       })
     } catch (e) {
+      if (!(e instanceof PageUnreadable) && !(e instanceof AIError)) console.error(e)
       setError(
         e instanceof PageUnreadable
           ? "Esta página não pode ser lida por extensões. Abra um site e tente de novo."
-          : e instanceof Error
-            ? e.message
-            : String(e)
+          : e instanceof AIError
+            ? AI_ERRORS[e.code]
+            : AI_ERRORS.failed
       )
     } finally {
       setLoading(null)

@@ -43,8 +43,10 @@ export interface AIResult {
   kind: "summary" | "checklist"
   pageTitle: string
   pageUrl: string
-  /** The summary's text, or the checklist's items one per line. */
-  text: string
+  /** The summary's points, or the checklist's tasks. */
+  items: string[]
+  /** Whether only the start of a long page was read. */
+  truncated: boolean
   createdAt: number
 }
 

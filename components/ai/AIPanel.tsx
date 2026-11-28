@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { getPlan } from "~lib/plan"
-import { useLastAIResult } from "~hooks/usePageAI"
+import { useLastAIResult } from "~hooks/useLastAIResult"
 import { Button } from "~components/ui/Button"
 import { Card } from "~components/ui/Card"
 import { Badge } from "~components/ui/Badge"
