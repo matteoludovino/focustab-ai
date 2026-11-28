@@ -31,8 +31,13 @@ export const SITE_HTML =
   "<title>Como manter o foco</title><h1>Como manter o foco</h1><p>Desligue as notificações.</p>"
 
 /** Starts Chromium with the extension; the same profile can be launched again, as after a restart. */
-export async function launch(profile: string, build = BUILD): Promise<Extension> {
+export async function launch(
+  profile: string,
+  build = BUILD,
+  options: { locale?: string; viewport?: { width: number; height: number } } = {}
+): Promise<Extension> {
   const context = await chromium.launchPersistentContext(profile, {
+    ...options,
     channel: "chromium",
     args: [`--disable-extensions-except=${build}`, `--load-extension=${build}`]
   })
