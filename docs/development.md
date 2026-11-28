@@ -42,3 +42,18 @@ Stripe and the AI, and reads sign-in codes from Mailpit.
 
 Edit `server/prisma/schema.prisma`, then `npm run db:migrate -w server -- --name <change>`. CI
 fails if the schema and the migrations disagree. Applied migrations are never edited: add a new one.
+
+## Conventions
+
+- **Language**: the interface speaks Brazilian Portuguese (the product is for Brazilian users);
+  code, comments, docs and commits are in English.
+- **State**: shared state lives in `chrome.storage.local` behind `lib/storage.ts`; a change that
+  reads before writing goes through `updateStorage` (one lock per key). Views don't message the
+  service worker: they write state, and the worker reacts to it.
+- **Logic**: what can be a pure function is one (`lib/pomodoro.ts`, `lib/domains.ts`,
+  `lib/focus.ts`), with unit tests; hooks apply it to storage.
+- **Components and hooks**: one per file; a component's file is named after it (`PascalCase.tsx`);
+  hooks start with `use` and return a named object.
+- **Imports**: through the `~` alias (the repository root) in the extension.
+- **Types**: `strict` everywhere, and no `any` (ESLint refuses it).
+- **Commits**: Conventional Commits, one per logical change, each passing every check.
