@@ -13,7 +13,7 @@ export default tseslint.config(
     ...reactHooks.configs.flat.recommended
   },
   {
-    files: ["e2e/**", "*.config.{js,mjs,ts}"],
+    files: ["e2e/**", "*.config.{js,mjs,ts,mts}"],
     languageOptions: { globals: globals.node },
     // Playwright fixtures take their dependencies as a destructured first argument, even when empty.
     rules: { "no-empty-pattern": ["error", { allowObjectPatternsAsParameters: true }] }

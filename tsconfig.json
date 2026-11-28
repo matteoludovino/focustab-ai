@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "lib": ["ES2020", "DOM"],
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
@@ -17,6 +17,12 @@
     },
     "types": ["chrome"]
   },
-  "exclude": ["node_modules", "build", "e2e", "playwright.config.ts", "vitest.config.ts"],
+  "exclude": [
+    "node_modules",
+    "build",
+    "e2e",
+    "playwright.config.ts",
+    "vitest.config.mts"
+  ],
   "include": [".plasmo/index.d.ts", "./**/*.ts", "./**/*.tsx"]
 }
