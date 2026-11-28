@@ -58,6 +58,9 @@ jobs:
           --health-interval 5s --health-timeout 3s --health-retries 10
     env:
       DATABASE_URL: postgresql://focustab:focustab@localhost:5441/focustab_test
+      # The Stripe contract test runs on main with a test-mode sandbox's key and Pro price; skipped elsewhere.
+      STRIPE_SECRET_KEY: ${{ github.event_name == 'push' && secrets.STRIPE_SECRET_KEY || '' }}
+      STRIPE_PRICE_ID: ${{ github.event_name == 'push' && secrets.STRIPE_PRICE_ID || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

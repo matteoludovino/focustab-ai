@@ -42,14 +42,22 @@ describe("signing in with an emailed code", () => {
     const signedIn = await post("/api/auth/session", { email: "ana@example.com", code })
     expect(signedIn.statusCode, signedIn.body).toBe(200)
     const { token, account } = signedIn.json()
-    expect(account).toEqual({ email: "ana@example.com", plan: "free" })
+    expect(account).toEqual({
+      email: "ana@example.com",
+      plan: "free",
+      subscription: null
+    })
     expect(token).toMatch(/^[\w-]{43}$/)
 
     const me = await app.inject({
       url: "/api/account",
       headers: { authorization: `Bearer ${token}` }
     })
-    expect(me.json()).toEqual({ email: "ana@example.com", plan: "free" })
+    expect(me.json()).toEqual({
+      email: "ana@example.com",
+      plan: "free",
+      subscription: null
+    })
     const stored = await db.session.findFirstOrThrow()
     expect(stored.tokenHash).not.toContain(token)
   })

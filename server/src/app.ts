@@ -1,5 +1,8 @@
 import Fastify, { type FastifyInstance } from "fastify"
 import { authRoutes } from "./auth/routes.ts"
+import type { BillingGateway } from "./billing/gateway.ts"
+import { billingRoutes } from "./billing/routes.ts"
+import { Subscriptions } from "./billing/subscriptions.ts"
 import type { Clock } from "./clock.ts"
 import type { Db } from "./db.ts"
 import type { Env } from "./env.ts"
@@ -13,6 +16,7 @@ export interface Deps {
   db: Db
   clock: Clock
   mailer: Mailer
+  billing: BillingGateway
 }
 
 export async function buildApp(deps: Deps): Promise<FastifyInstance> {
@@ -29,7 +33,14 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
   })
 
   const limiter = new RateLimiter(deps.clock)
-  authRoutes(app, deps, limiter)
+  const subscriptions = new Subscriptions(
+    deps.db,
+    deps.clock,
+    deps.billing,
+    deps.env.PAYMENTS_ENV
+  )
+  authRoutes(app, deps, subscriptions, limiter)
+  billingRoutes(app, deps, subscriptions, limiter)
 
   return app
 }

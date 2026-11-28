@@ -1,4 +1,6 @@
 import { buildApp } from "./app.ts"
+import { FakeBilling } from "./billing/fake-gateway.ts"
+import { StripeGateway } from "./billing/stripe-gateway.ts"
 import { systemClock } from "./clock.ts"
 import { createDb } from "./db.ts"
 import { loadEnv } from "./env.ts"
@@ -13,7 +15,16 @@ const mailer: Mailer = env.SMTP_URL
       send: async (email) =>
         console.info(`[email to ${email.to}] ${email.subject}\n${email.text}`)
     }
-const app = await buildApp({ env, db, clock: systemClock, mailer })
+// Without a Stripe key (development only), checkout is a simulated page of this server.
+const billing =
+  env.STRIPE_SECRET_KEY && env.STRIPE_PRICE_ID
+    ? new StripeGateway(
+        env.STRIPE_SECRET_KEY,
+        env.STRIPE_PRICE_ID,
+        env.STRIPE_WEBHOOK_SECRET
+      )
+    : new FakeBilling(env.PUBLIC_URL, systemClock)
+const app = await buildApp({ env, db, clock: systemClock, mailer, billing })
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, async () => {

@@ -8,6 +8,15 @@ export type Plan = "free" | "pro"
 export interface Account {
   email: string
   plan: Plan
+  /** The latest subscription, if the account ever subscribed. */
+  subscription: {
+    /** Stripe's status: active, trialing, past_due, canceled, unpaid… */
+    status: string
+    /** When the paid period ends (ISO 8601). */
+    renewsAt: string | null
+    /** Cancelled, staying Pro until `renewsAt`. */
+    cancelAtPeriodEnd: boolean
+  } | null
 }
 
 export interface SessionCreated {

@@ -12,8 +12,11 @@ model User {
   id        String   @id @db.Uuid
   /// Lowercased.
   email     String   @unique
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  sessions  Session[]
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+  /// Created on the first checkout.
+  stripeCustomerId String?        @unique
+  sessions         Session[]
+  subscriptions    Subscription[]
 
   @@map("users")
 }
@@ -47,4 +50,22 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// A Pro subscription, as Stripe last reported it (Stripe is the source of truth: every change is read
+/// back from it). Pro while active, trialing or past due (Stripe is retrying the payment).
+model Subscription {
+  /// Stripe's id (sub_…).
+  id                String    @id
+  userId            String    @db.Uuid
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            String
+  priceId           String?
+  currentPeriodEnd  DateTime? @db.Timestamptz(3)
+  cancelAtPeriodEnd Boolean   @default(false)
+  createdAt         DateTime  @db.Timestamptz(3)
+  updatedAt         DateTime  @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("subscriptions")
 }
