@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "e2e": "prisma migrate deploy && node --enable-source-maps dist/main.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

@@ -7,7 +7,7 @@ import { BUILD, GRANTED_BUILD } from "./paths"
  */
 export default function globalSetup() {
   if (!existsSync(`${BUILD}/manifest.json`)) {
-    throw new Error(`No build in ${BUILD}: run \`npm run build\` first.`)
+    throw new Error(`No build in ${BUILD}: run \`npm run build:e2e\` first.`)
   }
   rmSync(GRANTED_BUILD, { recursive: true, force: true })
   cpSync(BUILD, GRANTED_BUILD, { recursive: true })

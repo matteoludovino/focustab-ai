@@ -8,7 +8,7 @@ import {
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { BUILD } from "./paths"
+import { API, BUILD } from "./paths"
 
 export interface Extension {
   context: BrowserContext
@@ -22,7 +22,10 @@ export interface Extension {
   read<T>(key: string): Promise<T | undefined>
 }
 
-/** Any website: every http(s) page is served locally, so the tests need no network. */
+/**
+ * Any website: every http(s) page but the FocusTab server is served locally, so the tests need no
+ * network.
+ */
 export const SITE = "https://example.com/"
 export const SITE_HTML =
   "<title>Como manter o foco</title><h1>Como manter o foco</h1><p>Desligue as notificações.</p>"
@@ -33,8 +36,10 @@ export async function launch(profile: string, build = BUILD): Promise<Extension>
     channel: "chromium",
     args: [`--disable-extensions-except=${build}`, `--load-extension=${build}`]
   })
-  await context.route(/^https?:\/\//, (route) =>
-    route.fulfill({ contentType: "text/html; charset=utf-8", body: SITE_HTML })
+  const apiHost = new URL(API).host
+  await context.route(
+    (url) => url.protocol.startsWith("http") && url.host !== apiHost,
+    (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: SITE_HTML })
   )
   const worker =
     context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"))

@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d --wait",
-    "test:server": "npm test -w server"
+    "test:server": "npm test -w server",
+    "build:e2e": "PLASMO_PUBLIC_API_URL=http://localhost:8061 plasmo build --tag=e2e"
   },
   "dependencies": {
     "plasmo": "0.90.5",
