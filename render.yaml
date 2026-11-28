@@ -1,0 +1,37 @@
+# Render Blueprint (free plan) for the server. Create it from the dashboard: New > Blueprint > this
+# repository. PostgreSQL is external (Neon free plan). Full steps: docs/deploy.md.
+services:
+  - type: web
+    name: focustab-api
+    runtime: docker
+    plan: free # sleeps after 15 min without traffic; the first request wakes it (~40-60 s)
+    region: virginia # next to the Neon database (aws-us-east-1)
+    dockerContext: . # the image bundles shared/ too
+    dockerfilePath: ./server/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Neon pooled connection string (host with "-pooler"), ?sslmode=require
+      - key: DIRECT_DATABASE_URL
+        sync: false # Neon direct connection string (no "-pooler"): used by migrations
+      - key: PUBLIC_URL
+        sync: false # this service's URL (https://<name>.onrender.com): checkout lands back on it
+      - key: TRUST_PROXY
+        value: "true" # behind Render's proxy: real client addresses for rate limits
+      - key: SMTP_URL
+        sync: false # smtps://user:password@host:465 from an email provider: sign-in codes go out by email
+      - key: MAIL_FROM
+        sync: false # "FocusTab AI <no-reply@your-domain>", a sender the provider has verified
+      - key: ANTHROPIC_API_KEY
+        sync: false # the key page AI runs on (sk-ant-…)
+      - key: AI_DAILY_LIMIT
+        value: "50" # page AI answers per Pro user and day
+      # Stripe in test mode (live keys are refused), from the production sandbox. See docs/deploy.md.
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PRICE_ID
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: PAYMENTS_ENV
+        value: production # written on every subscription, to tell deployments apart
