@@ -33,11 +33,6 @@ export interface PomodoroState {
   cyclesCompleted: number
 }
 
-export interface AISettings {
-  apiKey: string
-  enabled: boolean
-}
-
 /** The latest summary or checklist made from a page. */
 export interface AIResult {
   kind: "summary" | "checklist"
@@ -49,8 +44,6 @@ export interface AIResult {
   truncated: boolean
   createdAt: number
 }
-
-export type PlanTier = "free" | "pro"
 
 export interface FocusModeState {
   enabled: boolean

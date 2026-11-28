@@ -7,11 +7,17 @@ export const STORAGE_KEYS = {
   THEME: "focustab:theme",
   POMODORO_SETTINGS: "focustab:pomodoro-settings",
   POMODORO_STATE: "focustab:pomodoro-state",
-  AI_SETTINGS: "focustab:ai-settings",
+  SESSION: "focustab:session",
+  ACCOUNT: "focustab:account",
   AI_LAST_RESULT: "focustab:ai-last-result",
-  FOCUS_MODE: "focustab:focus-mode",
-  PLAN: "focustab:plan"
+  FOCUS_MODE: "focustab:focus-mode"
 } as const
+
+/**
+ * Keys earlier versions kept and this one doesn't: the user's own Anthropic key (the server calls the
+ * AI now) and the simulated plan. Removed on update.
+ */
+export const RETIRED_STORAGE_KEYS = ["focustab:ai-settings", "focustab:plan"]
 
 export const DEFAULT_POMODORO_SETTINGS: PomodoroSettings = {
   focusMinutes: 25,

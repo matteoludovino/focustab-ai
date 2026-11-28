@@ -2,7 +2,8 @@ import { getStorage, updateStorage } from "~lib/storage"
 import {
   STORAGE_KEYS,
   DEFAULT_POMODORO_SETTINGS,
-  DEFAULT_FOCUS_MODE
+  DEFAULT_FOCUS_MODE,
+  RETIRED_STORAGE_KEYS
 } from "~lib/constants"
 import { focusRules } from "~lib/focus"
 import { finishPhase, hasEnded, INITIAL_POMODORO } from "~lib/pomodoro"
@@ -91,7 +92,11 @@ function restore(): void {
   void restorePomodoro()
 }
 
-chrome.runtime.onInstalled.addListener(restore)
+chrome.runtime.onInstalled.addListener(() => {
+  // What earlier versions kept and this one doesn't (among it, the user's own Anthropic key).
+  void chrome.storage.local.remove(RETIRED_STORAGE_KEYS)
+  restore()
+})
 chrome.runtime.onStartup.addListener(restore)
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return

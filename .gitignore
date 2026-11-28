@@ -11,3 +11,6 @@ server/dist
 server/src/generated
 .env.*
 !.env.example
+# The extension's public settings (the server's URL): no secrets.
+!.env.development
+!.env.production

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react"
-import { getPlan } from "~lib/plan"
+import { useAccount } from "~hooks/useAccount"
 import { useLastAIResult } from "~hooks/useLastAIResult"
 import { Button } from "~components/ui/Button"
 import { Card } from "~components/ui/Card"
@@ -11,14 +10,11 @@ import { AIResultView } from "~components/ai/AIResultView"
  * tab can't read other tabs); this panel explains that and shows the latest result.
  */
 export function AIPanel() {
-  const [isPro, setIsPro] = useState(false)
+  const account = useAccount()
   const result = useLastAIResult()
 
-  useEffect(() => {
-    getPlan().then((plan) => setIsPro(plan === "pro"))
-  }, [])
-
-  if (!isPro) {
+  if (account === undefined) return null
+  if (account?.plan !== "pro") {
     return (
       <Card className="flex flex-col items-center gap-3 py-10 text-center">
         <Badge tone="pro">Recurso Pro</Badge>
@@ -28,7 +24,7 @@ export function AIPanel() {
           Disponível no plano Pro.
         </p>
         <Button onClick={() => chrome.runtime.openOptionsPage()}>
-          Fazer upgrade para o Pro
+          {account ? "Assinar o Pro" : "Entrar e assinar o Pro"}
         </Button>
       </Card>
     )

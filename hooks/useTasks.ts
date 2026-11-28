@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { getStorage, updateStorage, watchStorage } from "~lib/storage"
 import { STORAGE_KEYS } from "~lib/constants"
-import { getPlanLimits } from "~lib/plan"
+import { getPlanLimits } from "~lib/account"
 import type { Task } from "~lib/types"
 
 const NO_TASKS: Task[] = []
