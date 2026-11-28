@@ -1,7 +1,7 @@
 {
   "name": "focustab-ai",
   "displayName": "FocusTab AI",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Pomodoro, tarefas, notas e bloqueio de sites na nova aba, com resumo e checklist de páginas por IA.",
   "author": "Matteo",
   "scripts": {
