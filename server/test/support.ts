@@ -3,6 +3,7 @@ import { buildApp, type Deps } from "../src/app.ts"
 import type { Clock } from "../src/clock.ts"
 import { createDb, type Db } from "../src/db.ts"
 import { loadEnv } from "../src/env.ts"
+import { MemoryMailer } from "../src/mail/mailer.ts"
 
 /** A clock the test moves by hand. */
 export class FakeClock implements Clock {
@@ -41,6 +42,7 @@ export async function testApp(
     }),
     db,
     clock: new FakeClock(),
+    mailer: new MemoryMailer(),
     ...overrides
   }
   const app = await buildApp(deps)

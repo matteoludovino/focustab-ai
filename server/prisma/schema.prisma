@@ -12,7 +12,39 @@ model User {
   id        String   @id @db.Uuid
   /// Lowercased.
   email     String   @unique
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  sessions  Session[]
 
   @@map("users")
+}
+
+/// A one-time code sent by email to sign in. Only the latest unused one for an address counts.
+model LoginCode {
+  id        String    @id @db.Uuid
+  /// Lowercased.
+  email     String
+  /// SHA-256 of "<id>:<code>"; the code itself is only in the email.
+  codeHash  String
+  /// Wrong guesses so far: the code stops working at 5.
+  attempts  Int       @default(0)
+  createdAt DateTime  @db.Timestamptz(3)
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+
+  @@index([email, createdAt(sort: Desc)])
+  @@map("login_codes")
+}
+
+/// A signed-in extension. The token is only in the extension; the server keeps its hash.
+model Session {
+  id         String   @id @db.Uuid
+  tokenHash  String   @unique
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @db.Timestamptz(3)
+  lastUsedAt DateTime @db.Timestamptz(3)
+  expiresAt  DateTime @db.Timestamptz(3)
+
+  @@index([userId])
+  @@map("sessions")
 }
