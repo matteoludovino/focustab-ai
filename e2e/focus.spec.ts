@@ -1,4 +1,5 @@
 import { expect, launch, test, visit } from "./fixtures"
+import { signInExtension } from "./server"
 
 test.describe("focus mode", () => {
   test("blocks the listed sites and their subdomains, and only those", async ({
@@ -34,6 +35,8 @@ test.describe("focus mode", () => {
     await tab.getByRole("button", { name: /Foco$/ }).click()
     await tab.getByRole("switch", { name: "Modo Foco" }).click()
     const input = tab.getByPlaceholder("exemplo.com")
+    // The free plan blocks up to 6 sites, and the default list has 6: make room first.
+    await tab.getByRole("button", { name: "Remover tiktok.com" }).click()
 
     await input.fill("https://www.Reddit.com/r/programming?sort=new")
     await input.press("Enter")
@@ -48,12 +51,30 @@ test.describe("focus mode", () => {
     await input.fill("isso não é um site")
     await input.press("Enter")
     await expect(tab.getByText("Digite um domínio")).toBeVisible()
-    await expect(tab.getByRole("listitem")).toHaveCount(7)
+    await expect(tab.getByRole("listitem")).toHaveCount(6)
 
     await tab.getByRole("button", { name: "Remover reddit.com" }).click()
     await expect
       .poll(() => visit(extension.context, "https://old.reddit.com/"))
       .toBe("loaded")
+  })
+
+  test("blocks up to 6 sites on the free plan, and more on Pro", async ({
+    extension
+  }) => {
+    const tab = await extension.open("newtab.html")
+    await tab.getByRole("button", { name: /Foco$/ }).click()
+    const input = tab.getByPlaceholder("exemplo.com")
+    await input.fill("reddit.com")
+    await input.press("Enter")
+    await expect(tab.getByText("No plano gratuito, até 6 sites")).toBeVisible()
+    await expect(tab.getByRole("listitem")).toHaveCount(6)
+    await expect(input).toHaveValue("reddit.com")
+
+    await signInExtension(extension, { pro: true })
+    await input.press("Enter")
+    await expect(tab.getByRole("listitem")).toHaveCount(7)
+    await expect(tab.getByText("No plano gratuito, até 6 sites")).toBeHidden()
   })
 
   test("keeps blocking after the browser restarts", async ({ profile }) => {

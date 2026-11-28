@@ -1,5 +1,6 @@
 import { useState } from "react"
 import { useFocusMode } from "~hooks/useFocusMode"
+import { FREE_LIMITS } from "~lib/constants"
 import { Button } from "~components/ui/Button"
 import { Card } from "~components/ui/Card"
 import { Input } from "~components/ui/Input"
@@ -8,15 +9,14 @@ export function FocusPanel() {
   const { focus, toggle, addDomain, removeDomain } = useFocusMode()
   const [draft, setDraft] = useState("")
   const [invalid, setInvalid] = useState(false)
+  const [limitReached, setLimitReached] = useState(false)
 
   async function handleAdd() {
     if (!draft.trim()) return
-    if ((await addDomain(draft)) === "invalid") {
-      setInvalid(true)
-      return
-    }
-    setInvalid(false)
-    setDraft("")
+    const outcome = await addDomain(draft)
+    setInvalid(outcome === "invalid")
+    setLimitReached(outcome === "limit")
+    if (outcome === "added") setDraft("")
   }
 
   return (
@@ -61,6 +61,19 @@ export function FocusPanel() {
         <p className="-mt-2 text-xs text-red-500">
           Digite um domínio, como exemplo.com, ou cole o endereço do site.
         </p>
+      )}
+
+      {limitReached && (
+        <div className="-mt-2 rounded-lg bg-accent-500/10 px-3 py-2 text-xs text-accent-500">
+          No plano gratuito, até {FREE_LIMITS.maxBlocklistDomains} sites. Assine o Pro
+          para bloquear mais.
+          <button
+            className="ml-2 underline"
+            onClick={() => chrome.runtime.openOptionsPage()}
+          >
+            ver o Pro
+          </button>
+        </div>
       )}
 
       <ul className="flex flex-wrap gap-2">

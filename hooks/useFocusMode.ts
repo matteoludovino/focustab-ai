@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { getStorage, updateStorage, watchStorage } from "~lib/storage"
 import { STORAGE_KEYS, DEFAULT_FOCUS_MODE } from "~lib/constants"
+import { getPlanLimits } from "~lib/account"
 import { toBlockableDomain } from "~lib/domains"
 import type { FocusModeState } from "~lib/types"
 
@@ -22,17 +23,25 @@ export function useFocusMode() {
     []
   )
 
-  /** Adds a domain or URL as typed; "invalid" if it isn't one. */
-  const addDomain = useCallback(async (input: string): Promise<"added" | "invalid"> => {
-    const domain = toBlockableDomain(input)
-    if (!domain) return "invalid"
-    await updateFocus((current) =>
-      current.blocklist.includes(domain)
-        ? current
-        : { ...current, blocklist: [...current.blocklist, domain] }
-    )
-    return "added"
-  }, [])
+  /**
+   * Adds a domain or URL as typed: "invalid" if it isn't one, "limit" if the plan's number of sites
+   * is reached.
+   */
+  const addDomain = useCallback(
+    async (input: string): Promise<"added" | "invalid" | "limit"> => {
+      const domain = toBlockableDomain(input)
+      if (!domain) return "invalid"
+      const { maxBlocklistDomains } = await getPlanLimits()
+      let full = false
+      await updateFocus((current) => {
+        if (current.blocklist.includes(domain)) return current
+        full = current.blocklist.length >= maxBlocklistDomains
+        return full ? current : { ...current, blocklist: [...current.blocklist, domain] }
+      })
+      return full ? "limit" : "added"
+    },
+    []
+  )
 
   const removeDomain = useCallback(
     (domain: string) =>
