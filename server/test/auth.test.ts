@@ -45,7 +45,8 @@ describe("signing in with an emailed code", () => {
     expect(account).toEqual({
       email: "ana@example.com",
       plan: "free",
-      subscription: null
+      subscription: null,
+      ai: { usedToday: 0, dailyLimit: 50 }
     })
     expect(token).toMatch(/^[\w-]{43}$/)
 
@@ -56,7 +57,8 @@ describe("signing in with an emailed code", () => {
     expect(me.json()).toEqual({
       email: "ana@example.com",
       plan: "free",
-      subscription: null
+      subscription: null,
+      ai: { usedToday: 0, dailyLimit: 50 }
     })
     const stored = await db.session.findFirstOrThrow()
     expect(stored.tokenHash).not.toContain(token)

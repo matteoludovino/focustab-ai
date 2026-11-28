@@ -1,4 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify"
+import type { PageAI } from "./ai/page-ai.ts"
+import { aiRoutes } from "./ai/routes.ts"
+import { AiUsage } from "./ai/usage.ts"
 import { authRoutes } from "./auth/routes.ts"
 import type { BillingGateway } from "./billing/gateway.ts"
 import { billingRoutes } from "./billing/routes.ts"
@@ -17,6 +20,7 @@ export interface Deps {
   clock: Clock
   mailer: Mailer
   billing: BillingGateway
+  ai: PageAI
 }
 
 export async function buildApp(deps: Deps): Promise<FastifyInstance> {
@@ -39,8 +43,10 @@ export async function buildApp(deps: Deps): Promise<FastifyInstance> {
     deps.billing,
     deps.env.PAYMENTS_ENV
   )
-  authRoutes(app, deps, subscriptions, limiter)
+  const usage = new AiUsage(deps.db, deps.clock, deps.env.AI_DAILY_LIMIT)
+  authRoutes(app, deps, { subscriptions, usage }, limiter)
   billingRoutes(app, deps, subscriptions, limiter)
+  aiRoutes(app, deps, subscriptions, usage, limiter)
 
   return app
 }

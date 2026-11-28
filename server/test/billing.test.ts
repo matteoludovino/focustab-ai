@@ -60,7 +60,8 @@ describe("subscribing to Pro", () => {
         status: "active",
         renewsAt: "2026-12-28T12:00:00.000Z",
         cancelAtPeriodEnd: false
-      }
+      },
+      ai: { usedToday: 0, dailyLimit: 50 }
     })
     const user = await db.user.findUniqueOrThrow({ where: { id: userId } })
     expect(user.stripeCustomerId).toMatch(/^cus_/)

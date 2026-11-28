@@ -47,7 +47,11 @@ const schema = z
     PAYMENTS_ENV: z
       .string()
       .regex(/^[a-z0-9-]{1,30}$/)
-      .default("local")
+      .default("local"),
+    /** Calls Claude for page AI. Unset outside production, canned answers stand in. */
+    ANTHROPIC_API_KEY: z.string().startsWith("sk-ant-").optional(),
+    /** Page AI answers per Pro user and day: bounds what one account can cost. */
+    AI_DAILY_LIMIT: z.coerce.number().int().positive().default(50)
   })
   .refine((env) => env.NODE_ENV !== "production" || env.SMTP_URL, {
     path: ["SMTP_URL"],
@@ -62,6 +66,10 @@ const schema = z
       message: "Stripe's key, price and webhook secret are required in production"
     }
   )
+  .refine((env) => env.NODE_ENV !== "production" || env.ANTHROPIC_API_KEY, {
+    path: ["ANTHROPIC_API_KEY"],
+    message: "required in production"
+  })
   .refine((env) => !env.STRIPE_SECRET_KEY || env.STRIPE_PRICE_ID, {
     path: ["STRIPE_PRICE_ID"],
     message: "required with STRIPE_SECRET_KEY"

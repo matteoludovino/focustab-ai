@@ -4,6 +4,7 @@ import type { Clock } from "../src/clock.ts"
 import { createDb, type Db } from "../src/db.ts"
 import { loadEnv } from "../src/env.ts"
 import { newId, newToken, sha256 } from "../src/ids.ts"
+import { FakePageAI } from "../src/ai/page-ai.ts"
 import { FakeBilling } from "../src/billing/fake-gateway.ts"
 import { MemoryMailer } from "../src/mail/mailer.ts"
 
@@ -48,7 +49,8 @@ export async function testApp(
     db: overrides.db ?? db,
     clock,
     mailer: overrides.mailer ?? new MemoryMailer(),
-    billing: overrides.billing ?? new FakeBilling(parsedEnv.PUBLIC_URL, clock)
+    billing: overrides.billing ?? new FakeBilling(parsedEnv.PUBLIC_URL, clock),
+    ai: overrides.ai ?? new FakePageAI()
   }
   const app = await buildApp(deps)
   return Object.assign(app, { deps })

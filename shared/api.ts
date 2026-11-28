@@ -17,6 +17,8 @@ export interface Account {
     /** Cancelled, staying Pro until `renewsAt`. */
     cancelAtPeriodEnd: boolean
   } | null
+  /** Page AI answers today (São Paulo time) and the daily limit. */
+  ai: { usedToday: number; dailyLimit: number }
 }
 
 export interface SessionCreated {
@@ -27,4 +29,23 @@ export interface SessionCreated {
 
 export interface ApiErrorBody {
   error: { code: string; message: string }
+}
+
+/**
+ * The most page text the AI reads (about 25-30K tokens). The extension sends at most this much and
+ * says whether it cut the page; the answer then says only the start was read.
+ */
+export const MAX_PAGE_CHARS = 100_000
+
+export type PageTask = "summary" | "checklist"
+
+export interface PageAIRequest {
+  task: PageTask
+  page: { title: string; url: string; text: string; cut: boolean }
+}
+
+export interface PageAIAnswer {
+  items: string[]
+  /** Whether only the start of the page was read. */
+  truncated: boolean
 }

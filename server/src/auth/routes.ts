@@ -1,9 +1,8 @@
 import type { FastifyInstance } from "fastify"
 import { z } from "zod"
 import type { Account, SessionCreated } from "../../../shared/api.ts"
-import { accountOf } from "../account.ts"
+import { accountOf, type AccountServices } from "../account.ts"
 import type { Deps } from "../app.ts"
-import type { Subscriptions } from "../billing/subscriptions.ts"
 import type { RateLimiter } from "../http/rate-limiter.ts"
 import { currentUser } from "./current-user.ts"
 import { SignIn } from "./sign-in.ts"
@@ -13,7 +12,7 @@ const email = z.string().trim().toLowerCase().pipe(z.email().max(254))
 export function authRoutes(
   app: FastifyInstance,
   deps: Deps,
-  subscriptions: Subscriptions,
+  services: AccountServices,
   limiter: RateLimiter
 ) {
   const signIn = new SignIn(deps.db, deps.clock, deps.mailer, limiter)
@@ -35,7 +34,7 @@ export function authRoutes(
       })
       .parse(request.body)
     const { token, user } = await signIn.verify(body.email, body.code, request.ip)
-    return { token, account: await accountOf(user, subscriptions) }
+    return { token, account: await accountOf(user, services) }
   })
 
   app.delete("/api/auth/session", async (request, reply) => {
@@ -46,6 +45,6 @@ export function authRoutes(
 
   app.get("/api/account", async (request): Promise<Account> => {
     const { user } = await currentUser(deps.db, deps.clock, request)
-    return accountOf(user, subscriptions)
+    return accountOf(user, services)
   })
 }

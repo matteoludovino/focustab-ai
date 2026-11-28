@@ -9,14 +9,15 @@ datasource db {
 
 /// Someone with an account: signing in with an email code creates it.
 model User {
-  id        String   @id @db.Uuid
+  id               String         @id @db.Uuid
   /// Lowercased.
-  email     String   @unique
+  email            String         @unique
   createdAt        DateTime       @default(now()) @db.Timestamptz(3)
   /// Created on the first checkout.
   stripeCustomerId String?        @unique
   sessions         Session[]
   subscriptions    Subscription[]
+  aiUsage          AiUsage[]
 
   @@map("users")
 }
@@ -68,4 +69,15 @@ model Subscription {
 
   @@index([userId])
   @@map("subscriptions")
+}
+
+/// Page AI answers per user and day (São Paulo time), against the daily limit.
+model AiUsage {
+  userId String   @db.Uuid
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  count  Int
+
+  @@id([userId, day])
+  @@map("ai_usage")
 }

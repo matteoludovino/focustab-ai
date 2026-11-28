@@ -1,3 +1,4 @@
+import { ClaudePageAI, FakePageAI } from "./ai/page-ai.ts"
 import { buildApp } from "./app.ts"
 import { FakeBilling } from "./billing/fake-gateway.ts"
 import { StripeGateway } from "./billing/stripe-gateway.ts"
@@ -24,7 +25,11 @@ const billing =
         env.STRIPE_WEBHOOK_SECRET
       )
     : new FakeBilling(env.PUBLIC_URL, systemClock)
-const app = await buildApp({ env, db, clock: systemClock, mailer, billing })
+// Without an Anthropic key (development only), page AI gives canned answers.
+const ai = env.ANTHROPIC_API_KEY
+  ? new ClaudePageAI(env.ANTHROPIC_API_KEY)
+  : new FakePageAI()
+const app = await buildApp({ env, db, clock: systemClock, mailer, billing, ai })
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, async () => {
