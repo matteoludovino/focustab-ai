@@ -69,8 +69,8 @@ const key = process.env["STRIPE_SECRET_KEY"]
 const price = process.env["STRIPE_PRICE_ID"]
 describe.skipIf(!key || !price)("Stripe contract", () => {
   const gateway = new StripeGateway(
-    key ?? "sk_test_placeholder",
-    price ?? "price_placeholder",
+    key || "sk_test_placeholder",
+    price || "price_placeholder",
     undefined
   )
 
