@@ -2,7 +2,7 @@
   "name": "focustab-ai",
   "displayName": "FocusTab AI",
   "version": "0.1.0",
-  "description": "Nova aba inteligente: pomodoro, tarefas, notas, foco e IA direto no navegador.",
+  "description": "Pomodoro, tarefas, notas e bloqueio de sites na nova aba, com resumo e checklist de páginas por IA.",
   "author": "Matteo",
   "scripts": {
     "dev": "plasmo dev",
@@ -44,7 +44,7 @@
   },
   "manifest": {
     "name": "FocusTab AI",
-    "description": "Produtividade, foco e IA na sua nova aba.",
+    "description": "Pomodoro, tarefas, notas e bloqueio de sites na nova aba, com resumo e checklist de páginas por IA.",
     "permissions": [
       "storage",
       "alarms",
@@ -59,5 +59,6 @@
   },
   "workspaces": [
     "server"
-  ]
+  ],
+  "homepage": "https://github.com/matteoludovino/focustab-ai"
 }
